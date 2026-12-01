@@ -24,6 +24,7 @@ const headings = translationMap([
   ['Total Solar Energy Rejected (TSER)', 'ลดพลังงานแสงอาทิตย์รวม (TSER)', 'tser', 't-ser', 'Total Solar Energy Rejected (T-SER)', 'การลดพลังงานความร้อนรวมจากรังสีอาทิตย์'],
   ['Total Solar Energy Rejected at 60°', 'ลดพลังงานแสงอาทิตย์รวมที่ 60°'],
   ['Solar Heat Gain Coefficient (SHGC)', 'สัมประสิทธิ์การรับความร้อน (SHGC)', 'shgc', 'ค่าสัมประสิทธิ์การส่งผ่านความร้อนจากรังสีอาทิตย์'],
+  ['Shading Coefficient (SC)', 'สัมประสิทธิ์การลดความร้อน (SC)'],
   ['Glare Reduction', 'ลดแสงจ้า'],
   ['Thickness', 'ความหนา'],
   ['Nominal Thickness', 'ความหนาระบุ'],

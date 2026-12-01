@@ -1,5 +1,5 @@
 const scotchcalUsesVersion = '3m-catalog-36-models-2026-11-21-scotchcal-uses';
-export const catalogAdditionsVersion = '3m-catalog-36-models-2026-11-21-op10-details';
+export const catalogAdditionsVersion = '3m-catalog-40-models-2026-12-01-obsidian';
 export const catalogAdditionsStorageKey = 'filmDatabaseCatalogAdditions';
 
 const identity = film => [film.brand, film.model]
@@ -155,6 +155,24 @@ const nightVision = [
   },
 }));
 
+// Source: user-provided Obsidian comparison table. The reflection value applies to both sides.
+const obsidian = [
+  ['5', '0.45', '8%', '5%', '44%'],
+  ['15', '0.5', '19%', '5%', '40%'],
+  ['25', '0.54', '27%', '6%', '38%'],
+  ['35', '0.59', '39%', '6%', '35%'],
+].map(([model, shadingCoefficient, vlt, reflection, tser]) => ({
+  brand: '3M', series: 'Obsidian', model: `OB${model}`,
+  specs: {
+    'Shading Coefficient (SC)': shadingCoefficient,
+    'Visible Light Transmittance (VLT)': vlt,
+    'Visible Light Reflected (EXT)': reflection,
+    'Visible Light Reflected (INT)': reflection,
+    'Total Solar Energy Rejected (TSER)': tser,
+    'UV Rejection (UVR)': '99%',
+  },
+}));
+
 // Transmission is from 3M's 5525SE-300 bulletin and CRYSTAL Glass Finishes data sheet.
 const scotchcalStickerSpecs = new Map([
   ['7725SE-314', 'ฝ้าแบบกระจกกัดกรด', 'Etched Glass Effect', '85%', '6 mm clear glass'],
@@ -217,6 +235,8 @@ const catalogReleases = [
   { version: scotchcalUsesVersion, films: [] },
   { version: '3m-catalog-36-models-2026-11-21-scotchcal-light', films: [] },
   { version: '3m-catalog-36-models-2026-11-21-scotchcal-english', films: [] },
+  { version: '3m-catalog-36-models-2026-11-21-op10-details', films: [] },
+  { version: catalogAdditionsVersion, films: obsidian },
 ];
 
 export const catalogAdditions = catalogReleases.flatMap(release => release.films);
