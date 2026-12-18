@@ -117,6 +117,36 @@ function createFilmDraft(film) {
   };
 }
 
+const filmContentScale = '--film-content-scale';
+
+function fitFilmSticker(sticker, pages) {
+  // Every printed cell uses the same layout. Probe one cell, then apply its result to all pages.
+  if (!sticker || !pages || !sticker.getClientRects().length) return false;
+  const fitsAt = (percent) => {
+    sticker.style.setProperty(filmContentScale, String(percent / 100));
+    return sticker.scrollHeight <= sticker.clientHeight && sticker.scrollWidth <= sticker.clientWidth;
+  };
+
+  let largestFit = 100;
+  let overflows = false;
+  if (!fitsAt(largestFit)) {
+    // Keep a lower bound so unusually small cells still flag a layout issue.
+    largestFit = 25;
+    overflows = !fitsAt(largestFit);
+    if (!overflows) {
+      let upper = 99;
+      while (largestFit < upper) {
+        const middle = Math.ceil((largestFit + upper) / 2);
+        if (fitsAt(middle)) largestFit = middle;
+        else upper = middle - 1;
+      }
+    }
+  }
+  pages.style.setProperty(filmContentScale, String(largestFit / 100));
+  sticker.style.removeProperty(filmContentScale);
+  return overflows;
+}
+
 const printModes = [
   { id: 'film', label: 'ฟิล์ม', icon: FileText },
   { id: 'general', label: 'ตกแต่ง', icon: ImageIcon },
@@ -415,6 +445,7 @@ export default function App() {
 
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const printPreviewRef = useRef(null);
+  const printPagesRef = useRef(null);
   const fitPrintPreview = mode === 'film' && activeFilmSettings !== null;
   const filmPrintPreviewRef = useRef(null);
   const [filmPrintOverflows, setFilmPrintOverflows] = useState(false);
@@ -441,23 +472,39 @@ export default function App() {
     };
   }, [fitPrintPreview]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const preview = filmPrintPreviewRef.current;
-    if (!preview) {
+    const pages = printPagesRef.current;
+    if (!preview || !pages) {
+      pages?.style.removeProperty(filmContentScale);
       setFilmPrintOverflows(false);
       return;
     }
 
     const checkFit = () => {
-      setFilmPrintOverflows(preview.scrollHeight > preview.clientHeight || preview.scrollWidth > preview.clientWidth);
+      setFilmPrintOverflows(fitFilmSticker(preview, pages));
     };
     checkFit();
 
-    const observer = new ResizeObserver(checkFit);
+    let frame;
+    const scheduleFit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(checkFit);
+    };
+    const observer = new ResizeObserver(scheduleFit);
     observer.observe(preview);
     for (const block of preview.children) observer.observe(block);
-    return () => observer.disconnect();
-  }, [isFilmListPage, mode, startPos, quantity, filmSeries, stickerModel, filmSeriesSize, filmModelSize, filmSpecSize, localizedFilmSpecs, gridCols, gridRows, piecePaddingTop, piecePaddingBottom, piecePaddingLeft, piecePaddingRight, companyLogoId, filmCompanyLogoLength, filmLogo1, filmLogo2]);
+    preview.addEventListener('load', scheduleFit, true);
+    document.fonts?.addEventListener('loadingdone', scheduleFit);
+    window.addEventListener('beforeprint', checkFit);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      preview.removeEventListener('load', scheduleFit, true);
+      document.fonts?.removeEventListener('loadingdone', scheduleFit);
+      window.removeEventListener('beforeprint', checkFit);
+    };
+  }, [isFilmListPage, mode, startPos, quantity, filmSeries, stickerModel, filmSeriesSize, filmModelSize, filmSpecSize, localizedFilmSpecs, gridCols, gridRows, piecePaddingTop, piecePaddingBottom, piecePaddingLeft, piecePaddingRight, companyLogoId, filmCompanyLogoLength, filmCompanyLogoSize, horizontalCompanyLogo, filmLogo1, filmLogo2, filmBrandLogoSize, filmWarrantyLogoSize]);
 
   // Handlers
   const updateFilmDraft = (field, value) => {
@@ -491,12 +538,19 @@ export default function App() {
   };
 
   const handlePrint = () => {
+    fitFilmSticker(filmPrintPreviewRef.current, printPagesRef.current);
     window.print();
   };
   
   const handleSavePDF = async () => {
     try {
       setIsGeneratingPDF(true);
+      const filmSticker = filmPrintPreviewRef.current;
+      if (filmSticker) {
+        await document.fonts?.ready;
+        await Promise.allSettled(Array.from(filmSticker.querySelectorAll('img'), image => image.decode()));
+        fitFilmSticker(filmPrintPreviewRef.current, printPagesRef.current);
+      }
       const printAreas = document.querySelectorAll('.print-area');
       if (printAreas.length === 0) return;
       
@@ -558,7 +612,7 @@ export default function App() {
     spec.visible !== false && spec.value && spec.value.trim() !== '' && spec.value.trim() !== '00'
   ));
   const denseFilmSpecs = printableFilmSpecs.length >= 7;
-  const filmSpecRowGap = denseFilmSpecs ? 0 : filmSpecSize > 8 ? '0.4mm' : '0.8mm';
+  const filmSpecRowGap = filmSpecSize > 8 ? '0.4mm' : '0.8mm';
 
   const filmQuery = filmSearch.trim().toLowerCase();
   const matchingFilms = isFilmPickerOpen ? customDatabase.filter((film) =>
@@ -1342,7 +1396,7 @@ export default function App() {
 
       {/* Main Preview Area */}
       <main ref={printPreviewRef} className={`min-w-0 flex-1 overflow-auto bg-slate-100 p-4 md:p-8 print:block print:overflow-visible print:bg-white print:p-0 ${fitPrintPreview ? 'print-preview-fit lg:h-dvh lg:self-start print:h-auto' : ''}`}>
-        <div className="print-preview-pages mx-auto w-max space-y-8 print:w-auto print:space-y-0">
+        <div ref={printPagesRef} className="print-preview-pages mx-auto w-max space-y-8 print:w-auto print:space-y-0">
         {pagesArray.map((pageIndex) => {
           const pageStartSlot = pageIndex * totalSlots + 1;
           const pageColumns = mode === 'business-card' ? 2 : mode === 'coupon' ? 1 : gridCols;
@@ -1466,11 +1520,11 @@ export default function App() {
                             className="min-w-0 flex-1 flex flex-col justify-start"
                           >
                           {/* Top Header Logos */}
-                          <div className="relative z-10 flex justify-between items-start">
+                          <div className="relative z-10 flex shrink-0 justify-between items-start">
                             {/* Main Logo Container */}
-                            <div className={`flex items-start justify-start ${horizontalCompanyLogo ? 'max-w-[48%]' : 'max-w-[75%]'}`} style={{ width: `${32 * filmBrandLogoSize / 100}mm` }}>
+                            <div className={`flex items-start justify-start ${horizontalCompanyLogo ? 'max-w-[48%]' : 'max-w-[75%]'}`} style={{ width: `calc(${32 * filmBrandLogoSize / 100}mm * var(--film-content-scale, 1))` }}>
                               {filmLogo1 && (
-                                <img src={filmLogo1} className="max-w-full object-contain object-left-top" style={{ maxHeight: `${12.5 * filmBrandLogoSize / 100}mm` }} alt="Logo" />
+                                <img src={filmLogo1} className="max-w-full object-contain object-left-top" style={{ maxHeight: `calc(${12.5 * filmBrandLogoSize / 100}mm * var(--film-content-scale, 1))` }} alt="Logo" />
                               )}
                             </div>
                             {horizontalCompanyLogo && (
@@ -1480,29 +1534,29 @@ export default function App() {
                                   alt={`โลโก้บริษัท ${filmCompanyLogo.name}`}
                                   draggable={false}
                                   className="h-auto object-contain"
-                                  style={{ width: `${filmCompanyLogoSize}%` }}
+                                  style={{ width: `calc(${filmCompanyLogoSize}% * var(--film-content-scale, 1))` }}
                                 />
                               </div>
                             )}
                             {/* Warranty Badge Container */}
-                            <div className={`flex items-start justify-end ${horizontalCompanyLogo ? 'max-w-[18%]' : 'max-w-[25%]'}`} style={{ width: `${9 * filmWarrantyLogoSize / 100}mm` }}>
+                            <div className={`flex items-start justify-end ${horizontalCompanyLogo ? 'max-w-[18%]' : 'max-w-[25%]'}`} style={{ width: `calc(${9 * filmWarrantyLogoSize / 100}mm * var(--film-content-scale, 1))` }}>
                               {filmLogo2 && (
-                                <img src={filmLogo2} className="max-w-full object-contain object-right-top" style={{ maxHeight: `${8 * filmWarrantyLogoSize / 100}mm` }} alt="Warranty" />
+                                <img src={filmLogo2} className="max-w-full object-contain object-right-top" style={{ maxHeight: `calc(${8 * filmWarrantyLogoSize / 100}mm * var(--film-content-scale, 1))` }} alt="Warranty" />
                               )}
                             </div>
                           </div>
 
                           {/* Film Series Title */}
-                          <div className="relative z-10 flex items-baseline w-full">
-                            <span style={{ fontSize: `${filmSeriesSize}px` }} className="min-w-0 wrap-break-word font-bold leading-tight text-black tracking-tight">{filmSeries}</span>
+                          <div className="relative z-10 flex w-full shrink-0 items-baseline">
+                            <span style={{ fontSize: `calc(${filmSeriesSize}px * var(--film-content-scale, 1))` }} className="min-w-0 wrap-break-word font-bold leading-tight text-black tracking-tight">{filmSeries}</span>
                             <div className="flex-grow border-b border-dotted border-slate-600 mx-1 mb-[2px]"></div>
-                            <span style={{ fontSize: `${filmModelSize}px` }} className="min-w-0 wrap-break-word text-right font-bold leading-tight text-black">{stickerModel}</span>
+                            <span style={{ fontSize: `calc(${filmModelSize}px * var(--film-content-scale, 1))` }} className="min-w-0 wrap-break-word text-right font-bold leading-tight text-black">{stickerModel}</span>
                           </div>
 
                           {/* Spec Rows */}
                           <div
-                            className="relative z-10 flex w-full flex-col"
-                            style={{ fontSize: `${filmSpecSize}px`, marginTop: denseFilmSpecs ? 0 : '1mm', rowGap: filmSpecRowGap }}
+                            className="relative z-10 flex w-full shrink-0 flex-col"
+                            style={{ fontSize: `calc(${filmSpecSize}px * var(--film-content-scale, 1))`, marginTop: denseFilmSpecs ? 0 : 'calc(1mm * var(--film-content-scale, 1))', rowGap: denseFilmSpecs ? 0 : `calc(${filmSpecRowGap} * var(--film-content-scale, 1))` }}
                           >
                             {printableFilmSpecs.map((spec, i) => (
                               <div key={i} className="flex items-baseline w-full">
