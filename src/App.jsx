@@ -122,9 +122,15 @@ const filmContentScale = '--film-content-scale';
 function fitFilmSticker(sticker, pages) {
   // Every printed cell uses the same layout. Probe one cell, then apply its result to all pages.
   if (!sticker || !pages || !sticker.getClientRects().length) return false;
+  const contentFits = () => sticker.scrollHeight <= sticker.clientHeight && sticker.scrollWidth <= sticker.clientWidth;
+  if (pages.dataset.filmAutoFit === 'false') {
+    pages.style.removeProperty(filmContentScale);
+    return !contentFits();
+  }
+
   const fitsAt = (percent) => {
     sticker.style.setProperty(filmContentScale, String(percent / 100));
-    return sticker.scrollHeight <= sticker.clientHeight && sticker.scrollWidth <= sticker.clientWidth;
+    return contentFits();
   };
 
   let largestFit = 100;
@@ -237,6 +243,7 @@ export default function App() {
   const [filmSearch, setFilmSearch] = useState('');
   const [filmPrintPreferences, setFilmPrintPreferences] = useState(readFilmPrintPreferences);
   const {
+    autoFit: autoFitFilmSpecs,
     seriesSize: filmSeriesSize,
     modelSize: filmModelSize,
     specSize: filmSpecSize,
@@ -504,7 +511,7 @@ export default function App() {
       document.fonts?.removeEventListener('loadingdone', scheduleFit);
       window.removeEventListener('beforeprint', checkFit);
     };
-  }, [isFilmListPage, mode, startPos, quantity, filmSeries, stickerModel, filmSeriesSize, filmModelSize, filmSpecSize, localizedFilmSpecs, gridCols, gridRows, piecePaddingTop, piecePaddingBottom, piecePaddingLeft, piecePaddingRight, companyLogoId, filmCompanyLogoLength, filmCompanyLogoSize, horizontalCompanyLogo, filmLogo1, filmLogo2, filmBrandLogoSize, filmWarrantyLogoSize]);
+  }, [isFilmListPage, mode, startPos, quantity, filmSeries, stickerModel, autoFitFilmSpecs, filmSeriesSize, filmModelSize, filmSpecSize, localizedFilmSpecs, gridCols, gridRows, piecePaddingTop, piecePaddingBottom, piecePaddingLeft, piecePaddingRight, companyLogoId, filmCompanyLogoLength, filmCompanyLogoSize, horizontalCompanyLogo, filmLogo1, filmLogo2, filmBrandLogoSize, filmWarrantyLogoSize]);
 
   // Handlers
   const updateFilmDraft = (field, value) => {
@@ -881,6 +888,22 @@ export default function App() {
               <input id="film-model-text" type="text" value={filmModel} onChange={(e) => updateFilmDraft('model', e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded focus:ring-2 focus:ring-slate-800 outline-none" />
             </div>
           </div>
+          <label className="flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+            <span>
+              <span id="film-auto-fit-label" className="block text-sm font-semibold text-slate-800">ย่อสเปคอัตโนมัติ</span>
+              <span id="film-auto-fit-help" className="mt-0.5 block text-xs leading-relaxed text-slate-600">ย่อข้อความและโลโก้ส่วนหัวเมื่อพื้นที่ไม่พอ</span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={autoFitFilmSpecs}
+              aria-labelledby="film-auto-fit-label"
+              aria-describedby="film-auto-fit-help"
+              onChange={(event) => updateFilmPrintPreference('autoFit', event.target.checked)}
+              className="peer sr-only"
+            />
+            <span className="relative h-6 w-11 shrink-0 rounded-full bg-slate-500 transition-colors after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-white after:transition-transform peer-checked:bg-blue-700 peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600 peer-focus-visible:ring-offset-2" />
+          </label>
           <fieldset className="space-y-3 rounded-xl border border-slate-200 bg-white px-3 pb-3">
             <legend className="px-1 text-sm font-semibold text-slate-800">ขนาดตัวอักษรบนสติกเกอร์</legend>
             {[
@@ -1396,7 +1419,7 @@ export default function App() {
 
       {/* Main Preview Area */}
       <main ref={printPreviewRef} className={`min-w-0 flex-1 overflow-auto bg-slate-100 p-4 md:p-8 print:block print:overflow-visible print:bg-white print:p-0 ${fitPrintPreview ? 'print-preview-fit lg:h-dvh lg:self-start print:h-auto' : ''}`}>
-        <div ref={printPagesRef} className="print-preview-pages mx-auto w-max space-y-8 print:w-auto print:space-y-0">
+        <div ref={printPagesRef} data-film-auto-fit={autoFitFilmSpecs} className="print-preview-pages mx-auto w-max space-y-8 print:w-auto print:space-y-0">
         {pagesArray.map((pageIndex) => {
           const pageStartSlot = pageIndex * totalSlots + 1;
           const pageColumns = mode === 'business-card' ? 2 : mode === 'coupon' ? 1 : gridCols;

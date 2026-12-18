@@ -32,7 +32,7 @@ function preferenceKey(name) {
 }
 
 export function readFilmPrintPreferences() {
-  const preferences = { watermark: 'mhl', designSquarePlacement: 'side', language: 'en' };
+  const preferences = { watermark: 'mhl', designSquarePlacement: 'side', language: 'en', autoFit: true };
   for (const [name, range] of Object.entries(filmPrintRanges)) {
     preferences[name] = range.defaultValue;
   }
@@ -45,6 +45,7 @@ export function readFilmPrintPreferences() {
     if (localStorage.getItem(preferenceKey('designSquarePlacement')) === 'header') {
       preferences.designSquarePlacement = 'header';
     }
+    preferences.autoFit = localStorage.getItem(preferenceKey('autoFit')) !== 'false';
 
     for (const [name, { min, max, step }] of Object.entries(filmPrintRanges)) {
       const saved = localStorage.getItem(preferenceKey(name));
