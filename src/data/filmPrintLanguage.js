@@ -30,9 +30,20 @@ const headings = translationMap([
   ['Nominal Thickness', 'ความหนาระบุ'],
   ['Construction', 'โครงสร้างฟิล์ม'],
   ['Tensile Strength', 'ความต้านแรงดึง'],
+  ['Tensile Strength T.D (psi)', 'ความต้านแรงดึงแนวขวาง (psi)'],
+  ['Tensile Strength M.D (psi)', 'ความต้านแรงดึงแนวยาว (psi)'],
+  ['Elongation T.D (%)', 'การยืดตัวก่อนขาดแนวขวาง (%)'],
+  ['Elongation M.D (%)', 'การยืดตัวก่อนขาดแนวยาว (%)'],
   ['Break Strength', 'แรงที่ทำให้ขาด'],
   ['Break Strength (2)', 'แรงที่ทำให้ขาด (2)', 'Break Strength_1'],
+  ['Break Strength T.D (lbs/inch)', 'แรงดึงจนขาดแนวขวาง (lbs/inch)'],
+  ['Break Strength M.D (lbs/inch)', 'แรงดึงจนขาดแนวยาว (lbs/inch)'],
+  ['Total Luminous (%)', 'การส่องผ่านของแสงรวม (%)'],
+  ['Puncture Resistance Load (lbs)', 'แรงต้านการเจาะทะลุ (lbs)'],
   ['Peel Strength', 'แรงลอก'],
+  ['Peel Strength (gr/inch)', 'แรงลอก (gr/inch)'],
+  ['Melting Point (°C)', 'จุดหลอมเหลว (°C)'],
+  ['Specification Status', 'สถานะสเปค'],
   ['Abrasion Resistance', 'ความทนต่อการขัดถู'],
   ['Tear Resistance', 'ความต้านแรงฉีก'],
   // The wavelength units are copied from the sheet headings.
@@ -53,6 +64,7 @@ const headings = translationMap([
 ]);
 
 const values = translationMap([
+  ['Estimated', 'ค่าประมาณ'],
   ['Dark Smoke', 'สีควันบุหรี่เข้ม'],
   ['Light Smoke', 'สีควันบุหรี่อ่อน'],
   ['Bluish', 'โทนอมฟ้า'],

@@ -26,7 +26,7 @@ export function displaySpecs(specs = {}) {
 }
 
 export function specSuffix({ label, value }) {
-  const hasNonPercentageUnits = /shgc|shading coefficient|\bsc\b|สัมประสิทธิ์การลดความร้อน|thickness|construction|strength|resistance|ความหนา|โครงสร้าง|ความต้านแรง|แรงที่ทำให้ขาด|แรงลอก|ความทนต่อการขัดถู/i.test(label);
+  const hasNonPercentageUnits = /shgc|shading coefficient|\bsc\b|สัมประสิทธิ์การลดความร้อน|thickness|construction|strength|resistance|\((?:psi|lbs|lbs\/inch|gr\/inch|°c)\)|ความหนา|โครงสร้าง|ความต้านแรง|แรงที่ทำให้ขาด|แรงลอก|ความทนต่อการขัดถู/i.test(label);
   return !hasNonPercentageUnits && /\d$/.test(value.trim()) ? '%' : '';
 }
 

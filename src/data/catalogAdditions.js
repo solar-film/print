@@ -1,5 +1,5 @@
 const scotchcalUsesVersion = '3m-catalog-36-models-2026-11-21-scotchcal-uses';
-export const catalogAdditionsVersion = '3m-catalog-40-models-2026-12-01-obsidian';
+export const catalogAdditionsVersion = 'cooper-safety-2-and-4-mil';
 export const catalogAdditionsStorageKey = 'filmDatabaseCatalogAdditions';
 
 const identity = film => [film.brand, film.model]
@@ -173,6 +173,45 @@ const obsidian = [
   },
 }));
 
+// Source: user-provided Cooper Safety comparison table, with estimated values for 2 Mil.
+const cooperSafety = [
+  {
+    brand: 'COOPER', series: 'Safety Series', model: 'SAFETY 4 MIL',
+    specs: {
+      'Thickness': '101.6 µm',
+      'Tensile Strength T.D (psi)': '33,050',
+      'Tensile Strength M.D (psi)': '39,947',
+      'Elongation T.D (%)': '88%',
+      'Elongation M.D (%)': '73%',
+      'Break Strength T.D (lbs/inch)': '78.5',
+      'Break Strength M.D (lbs/inch)': '94.4',
+      'Total Luminous (%)': '87.1%',
+      'Puncture Resistance Load (lbs)': '52.3',
+      'Peel Strength (gr/inch)': '>1,800',
+      'Melting Point (°C)': '255–265',
+      'Visible Light Transmittance (VLT)': '100%',
+    },
+  },
+  {
+    brand: 'COOPER', series: 'Safety Series', model: 'SAFETY 2 MIL',
+    specs: {
+      'Specification Status': 'Estimated',
+      'Thickness': '50.8 µm',
+      'Tensile Strength T.D (psi)': '16,000',
+      'Tensile Strength M.D (psi)': '18,000',
+      'Elongation T.D (%)': '50%',
+      'Elongation M.D (%)': '45%',
+      'Break Strength T.D (lbs/inch)': '39.25',
+      'Break Strength M.D (lbs/inch)': '50.20',
+      'Total Luminous (%)': '90%',
+      'Puncture Resistance Load (lbs)': '31.5',
+      'Peel Strength (gr/inch)': '>1,800',
+      'Melting Point (°C)': '255–265',
+      'Visible Light Transmittance (VLT)': '100%',
+    },
+  },
+];
+
 // Transmission is from 3M's 5525SE-300 bulletin and CRYSTAL Glass Finishes data sheet.
 const scotchcalStickerSpecs = new Map([
   ['7725SE-314', 'ฝ้าแบบกระจกกัดกรด', 'Etched Glass Effect', '85%', '6 mm clear glass'],
@@ -236,7 +275,8 @@ const catalogReleases = [
   { version: '3m-catalog-36-models-2026-11-21-scotchcal-light', films: [] },
   { version: '3m-catalog-36-models-2026-11-21-scotchcal-english', films: [] },
   { version: '3m-catalog-36-models-2026-11-21-op10-details', films: [] },
-  { version: catalogAdditionsVersion, films: obsidian },
+  { version: '3m-catalog-40-models-2026-12-01-obsidian', films: obsidian },
+  { version: catalogAdditionsVersion, films: cooperSafety },
 ];
 
 export const catalogAdditions = catalogReleases.flatMap(release => release.films);
