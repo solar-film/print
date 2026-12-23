@@ -1,5 +1,5 @@
 const scotchcalUsesVersion = '3m-catalog-36-models-2026-11-21-scotchcal-uses';
-export const catalogAdditionsVersion = 'cooper-safety-2-and-4-mil';
+export const catalogAdditionsVersion = 'american-king-ultra-uv400';
 export const catalogAdditionsStorageKey = 'filmDatabaseCatalogAdditions';
 
 const identity = film => [film.brand, film.model]
@@ -212,6 +212,28 @@ const cooperSafety = [
   },
 ];
 
+// Source: user-provided American King Ultra UV labels. Reflection is listed interior, then exterior.
+const americanKingUltraUV = [
+  ['05', '0.10', '74.08%', '5.40%', '74.00%', '5%', '5%'],
+  ['15', '0.13', '68.05%', '14.00%', '84.00%', '5%', '9%'],
+  ['30', '0.22', '64.20%', '33.00%', '88.90%', '6%', '8%'],
+  ['70', '0.44', '60.80%', '71.00%', '91.40%', '8%', '8%'],
+].map(([model, shgc, tser, vlt, irr, interior, exterior]) => ({
+  brand: 'AMERICAN KING',
+  series: 'ULTRA UV400',
+  model: `ULTRA UV${model}`,
+  warranty: '10',
+  specs: {
+    'UV Rejection (UVR)': '100%',
+    'Solar Heat Gain Coefficient (SHGC)': shgc,
+    'Total Solar Energy Rejected (TSER)': tser,
+    'Visible Light Transmittance (VLT)': vlt,
+    'Infrared Rejected (IRR)': irr,
+    'Visible Light Reflected (INT)': interior,
+    'Visible Light Reflected (EXT)': exterior,
+  },
+}));
+
 // Transmission is from 3M's 5525SE-300 bulletin and CRYSTAL Glass Finishes data sheet.
 const scotchcalStickerSpecs = new Map([
   ['7725SE-314', 'ฝ้าแบบกระจกกัดกรด', 'Etched Glass Effect', '85%', '6 mm clear glass'],
@@ -276,7 +298,8 @@ const catalogReleases = [
   { version: '3m-catalog-36-models-2026-11-21-scotchcal-english', films: [] },
   { version: '3m-catalog-36-models-2026-11-21-op10-details', films: [] },
   { version: '3m-catalog-40-models-2026-12-01-obsidian', films: obsidian },
-  { version: catalogAdditionsVersion, films: cooperSafety },
+  { version: 'cooper-safety-2-and-4-mil', films: cooperSafety },
+  { version: catalogAdditionsVersion, films: americanKingUltraUV },
 ];
 
 export const catalogAdditions = catalogReleases.flatMap(release => release.films);

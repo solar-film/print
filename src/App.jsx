@@ -68,10 +68,12 @@ const predefinedWarranties = Object.keys(warrantyFiles).map((path, index) => {
 });
 
 function assetKey(value) {
-  return String(value ?? '')
+  const key = String(value ?? '')
     .replace(/\.[^.]+$/, '')
     .toUpperCase()
     .replace(/[^A-Z0-9฀-๿]/g, '');
+  // The existing American King logo filename has an extra R.
+  return key === 'AMERRICANKING' ? 'AMERICANKING' : key;
 }
 
 function matchingFilmLogo(film) {
